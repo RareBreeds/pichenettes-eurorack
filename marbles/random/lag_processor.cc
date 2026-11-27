@@ -76,7 +76,17 @@ float LagProcessor::Process(float value, float smoothness, float phase) {
   
   float interp_linearity = (1.0f - smoothness) * 5.0f;
   CONSTRAIN(interp_linearity, 0.0f, 1.0f);
-  float warped_phase = Interpolate(lut_raised_cosine, phase, 256.0f);
+  // The phase should be in [0, 1). At exactly 1, Interpolate would read
+  // lut_raised_cosine[257], one past its end, and far outside (or NaN) it
+  // would read anywhere.
+  float warped_phase;
+  if (phase >= 1.0f) {
+    warped_phase = lut_raised_cosine[LUT_RAISED_COSINE_SIZE - 1];
+  } else if (phase > 0.0f) {
+    warped_phase = Interpolate(lut_raised_cosine, phase, 256.0f);
+  } else {
+    warped_phase = lut_raised_cosine[0];
+  }
   
   float interp_phase = Crossfade(warped_phase, phase, interp_linearity);
   float interp = Crossfade(ramp_start_, value, interp_phase);
