@@ -374,6 +374,10 @@ inline float Modulator::Xmod<ALGORITHM_FOLD>(
   sum += x_1 * x_2 * 0.25f;
   sum *= 0.02f + parameter;
   const float kScale = 2048.0f / ((1.0f + 1.0f + 0.25f) * 1.02f);
+  // The oversampled inputs can overshoot +-1, which took sum past the ends of
+  // lut_bipolar_fold.
+  const float kMaxSum = 2047.0f / kScale;
+  CONSTRAIN(sum, -kMaxSum, kMaxSum);
   return Interpolate(lut_bipolar_fold + 2048, sum, kScale);
 }
 
