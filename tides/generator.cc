@@ -200,6 +200,11 @@ int32_t Generator::ComputeCutoffFrequency(int16_t pitch, int16_t smoothness) {
   if (frequency < 0) {
     frequency = 0;
   }
+  // Callers read lut_cutoff[(frequency >> 7) + 1], and lut_cutoff has 513
+  // entries. Smoothness above 12 o'clock gives exactly 65536.
+  if (frequency > 65535) {
+    frequency = 65535;
+  }
   return frequency;
 }
 
