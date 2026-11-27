@@ -65,7 +65,9 @@ void ChordEngine::Init(BufferAllocator* allocator) {
 
 void ChordEngine::Reset() {
   for (int i = 0; i < kChordNumChords; ++i) {
-    for (int j = 0; j < kChordNumVoices; ++j) {
+    // chords has kChordNumNotes columns; ComputeChordInversion only reads
+    // those, so the extra voice's slot stays unused.
+    for (int j = 0; j < kChordNumNotes; ++j) {
       ratios_[i * kChordNumVoices + j] = SemitonesToRatio(chords[i][j]);
     }
   }
