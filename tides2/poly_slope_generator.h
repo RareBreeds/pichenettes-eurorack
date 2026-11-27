@@ -368,17 +368,23 @@ class PolySlopeGenerator {
   
   template<RampMode ramp_mode>
   inline float Fold(float unipolar, float fold_amount) {
+    // The shaped slope can overshoot [0, 1] a little (some wave shapes do),
+    // which took the indices outside the fold tables. Keep them in [0, 1].
     if (ramp_mode == RAMP_MODE_LOOPING) {
       float bipolar = 2.0f * unipolar - 1.0f;
+      float index = 0.5f + bipolar * (0.03f + 0.46f * fold_amount);
+      CONSTRAIN(index, 0.0f, 1.0f);
       float folded = fold_amount > 0.0f ? stmlib::Interpolate(
           lut_bipolar_fold,
-          0.5f + bipolar * (0.03f + 0.46f * fold_amount),
+          index,
           1024.0f) : 0.0f;
       return 5.0f * (bipolar + (folded - bipolar) * fold_amount);
     } else {
+      float index = unipolar * fold_amount;
+      CONSTRAIN(index, 0.0f, 1.0f);
       float folded = fold_amount > 0.0f ? stmlib::Interpolate(
           lut_unipolar_fold,
-          unipolar * fold_amount,
+          index,
           1024.0f) : 0.0f;
       return 8.0f * (unipolar + (folded - unipolar) * fold_amount);
     }
