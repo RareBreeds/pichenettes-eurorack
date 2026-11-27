@@ -98,7 +98,11 @@ class Grain {
       if (use_lut_for_envelope) {
         if (quality == GRAIN_QUALITY_HIGH) {
           float window = 0.0f;
-          window = stmlib::Interpolate(lut_window, gain, 4096.0f);
+          // At gain 1 (the middle of the grain), Interpolate would read
+          // lut_window[4097], one past its end.
+          window = gain < 1.0f
+              ? stmlib::Interpolate(lut_window, gain, 4096.0f)
+              : lut_window[LUT_WINDOW_SIZE - 1];
           gain += smoothness * (window - gain);
         }
       } else {
