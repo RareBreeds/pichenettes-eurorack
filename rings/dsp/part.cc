@@ -371,6 +371,8 @@ void Part::RenderStringVoice(
         frequencies,
         num_strings);
     for (int32_t i = 0; i < num_strings; ++i) {
+      // SemitonesToRatio's tables cover -128 to +128 semitones.
+      CONSTRAIN(frequencies[i], -59.0f, 196.0f);
       frequencies[i] = SemitonesToRatio(frequencies[i] - 69.0f) * a3;
     }
   } else {
@@ -500,6 +502,8 @@ void Part::Process(
     // filter.
     float cutoff = patch.brightness * (2.0f - patch.brightness);
     float note = note_[voice] + performance_state.tonic + performance_state.fm;
+    // SemitonesToRatio's tables cover -128 to +128 semitones.
+    CONSTRAIN(note, -59.0f, 196.0f);
     float frequency = SemitonesToRatio(note - 69.0f) * a3;
     float filter_cutoff_range = performance_state.internal_exciter
       ? frequency * SemitonesToRatio((cutoff - 0.5f) * 96.0f)

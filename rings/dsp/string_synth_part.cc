@@ -361,6 +361,8 @@ void StringSynthPart::Process(
       note += performance_state.tonic;
       note += performance_state.fm;
       note += notes[chord_note].note;
+      // SemitonesToRatio's tables cover -128 to +128 semitones.
+      CONSTRAIN(note, -59.0f, 196.0f);
       
       float amplitudes[kNumHarmonics * 2];
       for (int32_t i = 0; i < kNumHarmonics * 2; ++i) {
