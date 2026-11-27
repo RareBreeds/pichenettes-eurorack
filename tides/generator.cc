@@ -661,6 +661,11 @@ void Generator::ProcessWavetable(
   int32_t lp_state_1 = bi_lp_state_[1];
   
   const int16_t* bank = wt_waves + mode_ * 64 * 257 - (mode_ & 2) * 4 * 257;
+  // A wave and its neighbours to the right and below are read. In AR mode the
+  // bank starts at wave 120, and the top of the grid would read up to wave
+  // 183 of the 178 in wt_waves, so the index stops at the last that fits.
+  const int32_t max_wave_index =
+      WT_WAVES_SIZE / 257 - 10 - static_cast<int32_t>((bank - wt_waves) / 257);
   while (size--) {
     ++sync_counter_;
     uint8_t control = *in++;
@@ -739,7 +744,11 @@ void Generator::ProcessWavetable(
     
     uint16_t x_integral = x >> 13;
     uint16_t y_integral = y >> 13;
-    const int16_t* wave_1 = &bank[(x_integral + y_integral * 8) * 257];
+    int32_t wave_index = x_integral + y_integral * 8;
+    if (wave_index > max_wave_index) {
+      wave_index = max_wave_index;
+    }
+    const int16_t* wave_1 = &bank[wave_index * 257];
     const int16_t* wave_2 = wave_1 + 257 * 8;
     uint16_t x_fractional = x << 3;
     int32_t y_fractional = (y << 2) & 0x7fff;
