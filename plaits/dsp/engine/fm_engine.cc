@@ -107,10 +107,11 @@ void FMEngine::Render(
   // 4x oversampling
   const float note = parameters.note - 24.0f;
   
-  const float ratio = Interpolate(
-      lut_fm_frequency_quantizer,
-      parameters.harmonics,
-      128.0f);
+  // Harmonics is in [0, 1]. At exactly 1, Interpolate would read
+  // lut_fm_frequency_quantizer[129], one past its end.
+  const float ratio = parameters.harmonics < 1.0f
+      ? Interpolate(lut_fm_frequency_quantizer, parameters.harmonics, 128.0f)
+      : lut_fm_frequency_quantizer[LUT_FM_FREQUENCY_QUANTIZER_SIZE - 1];
   
   float modulator_note = note + ratio;
   float target_modulator_frequency = NoteToFrequency(modulator_note);
