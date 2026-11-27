@@ -49,6 +49,8 @@ void StringSynthPart::Init(uint16_t* reverb_buffer) {
   for (int32_t i = 0; i < kMaxStringSynthPolyphony; ++i) {
     group_[i].tonic = 0.0f;
     group_[i].envelope.Init();
+    group_[i].chord = 0;
+    group_[i].structure = 0.0f;
   }
   
   for (int32_t i = 0; i < kNumFormants; ++i) {
