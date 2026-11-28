@@ -262,8 +262,11 @@ void OminousVoice::Process(
       amount = patch.exciter_blow_timbre;
       level = patch.exciter_blow_level;
     } else {
-      detune = Interpolate(
-          lut_detune_quantizer, patch.exciter_bow_level, 64.0f);
+      // At bow level 1, Interpolate would read lut_detune_quantizer[65], one
+      // past its end.
+      detune = patch.exciter_bow_level < 1.0f
+          ? Interpolate(lut_detune_quantizer, patch.exciter_bow_level, 64.0f)
+          : lut_detune_quantizer[LUT_DETUNE_QUANTIZER_SIZE - 1];
       ratio = patch.exciter_strike_meta;
       amount = patch.exciter_strike_timbre;
       level = patch.exciter_strike_level;
