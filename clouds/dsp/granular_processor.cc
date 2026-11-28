@@ -275,8 +275,16 @@ void GranularProcessor::Process(
   ParameterInterpolator dry_wet_mod(&dry_wet_, parameters_.dry_wet, size);
   for (size_t i = 0; i < size; ++i) {
     float dry_wet = dry_wet_mod.Next();
-    float fade_in = Interpolate(lut_xfade_in, dry_wet, 16.0f);
-    float fade_out = Interpolate(lut_xfade_out, dry_wet, 16.0f);
+    // At dry/wet 1, Interpolate would read lut_xfade_in[17] and
+    // lut_xfade_out[17], one past their ends.
+    float fade_in, fade_out;
+    if (dry_wet < 1.0f) {
+      fade_in = Interpolate(lut_xfade_in, dry_wet, 16.0f);
+      fade_out = Interpolate(lut_xfade_out, dry_wet, 16.0f);
+    } else {
+      fade_in = lut_xfade_in[LUT_XFADE_IN_SIZE - 1];
+      fade_out = lut_xfade_out[LUT_XFADE_OUT_SIZE - 1];
+    }
     float l = static_cast<float>(input[i].l) / 32768.0f * fade_out;
     float r = static_cast<float>(input[i].r) / 32768.0f * fade_out;
     l += out_[i].l * post_gain * fade_in;
