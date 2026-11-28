@@ -164,8 +164,16 @@ void Modulator::ProcessEasterEgg(
     float up = a - b;
     float down = a + b;
     float lut_index = timbre;
-    float fade_in = Interpolate(lut_xfade_in, lut_index, 256.0f);
-    float fade_out = Interpolate(lut_xfade_out, lut_index, 256.0f);
+    // At timbre 1, Interpolate would read lut_xfade_in[257] and
+    // lut_xfade_out[257], one past their ends.
+    float fade_in, fade_out;
+    if (lut_index < 1.0f) {
+      fade_in = Interpolate(lut_xfade_in, lut_index, 256.0f);
+      fade_out = Interpolate(lut_xfade_out, lut_index, 256.0f);
+    } else {
+      fade_in = lut_xfade_in[LUT_XFADE_IN_SIZE - 1];
+      fade_out = lut_xfade_out[LUT_XFADE_OUT_SIZE - 1];
+    }
     float main = up * fade_in + down * fade_out;
     float aux = down * fade_in + up * fade_out;
     
@@ -359,6 +367,12 @@ inline float Modulator::Diode(float x) {
 template<>
 inline float Modulator::Xmod<ALGORITHM_XFADE>(
     float x_1, float x_2, float parameter) {
+  // At a parameter of 1, Interpolate would read lut_xfade_in[257] and
+  // lut_xfade_out[257], one past their ends.
+  if (parameter >= 1.0f) {
+    return x_1 * lut_xfade_in[LUT_XFADE_IN_SIZE - 1] +
+        x_2 * lut_xfade_out[LUT_XFADE_OUT_SIZE - 1];
+  }
   float fade_in = Interpolate(lut_xfade_in, parameter, 256.0f);
   float fade_out = Interpolate(lut_xfade_out, parameter, 256.0f);
   return x_1 * fade_in + x_2 * fade_out;
