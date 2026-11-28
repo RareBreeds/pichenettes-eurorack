@@ -139,7 +139,10 @@ void Process(IOBuffer::Block* block, size_t size) {
   const OutputMode output_mode = OutputMode(state.output_mode);
   const Range range = state.range < 2 ? RANGE_CONTROL : RANGE_AUDIO;
   const bool half_speed = output_mode >= OUTPUT_MODE_SLOPE_PHASE;
-  const float transposition = block->parameters.frequency + block->parameters.fm;
+  float transposition = block->parameters.frequency + block->parameters.fm;
+  // The CV reader clamps frequency and fm to +-96 semitones each, but
+  // SemitonesToRatio's tables cover -128 to +128.
+  CONSTRAIN(transposition, -128.0f, 128.0f);
   
   if (test_adc_noise) {
     static float note_lp = 0.0f;
