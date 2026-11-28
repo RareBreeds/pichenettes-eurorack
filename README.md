@@ -1,3 +1,10 @@
+> **This is a fork of [VCVRack/pichenettes-eurorack](https://github.com/VCVRack/pichenettes-eurorack)**, VCV's copy of
+> [Mutable Instruments' Eurorack code](https://github.com/pichenettes/eurorack), for preparing bug fixes before sending them
+> back upstream. On top of VCV's `master` branch, it fixes 20 memory bugs in the Plaits, Tides, Tides 2,
+> Warps, Clouds, Marbles, Rings, Braids, Elements and Stages DSP code, found by fuzzing and static analysis of VCV's
+> [Audible Instruments](https://github.com/RareBreeds/AudibleInstruments): one commit per bug, each explaining the bug and
+> the fix.
+
 Mutable Instruments' Eurorack Modules.
 
 * [Blinds](http://mutable-instruments.net/modules/blinds): Quad VC-polarizer.
