@@ -185,7 +185,10 @@ class GranularSamplePlayer {
     float position = parameters.position;
     float pitch = parameters.pitch;
     float window_shape = parameters.granular.window_shape;
-    float grain_size = Interpolate(lut_grain_size, parameters.size, 256.0f);
+    // At size 1, Interpolate would read lut_grain_size[257], one past its end.
+    float grain_size = parameters.size < 1.0f
+        ? Interpolate(lut_grain_size, parameters.size, 256.0f)
+        : lut_grain_size[LUT_GRAIN_SIZE_SIZE - 1];
     float pitch_ratio = SemitonesToRatio(pitch);
     float inv_pitch_ratio = SemitonesToRatio(-pitch);
     float pan = 0.5f + parameters.stereo_spread * (Random::GetFloat() - 0.5f);
