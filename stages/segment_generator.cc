@@ -120,6 +120,9 @@ inline float SegmentGenerator::RateToFrequency(float rate) const {
 
 inline float SegmentGenerator::PortamentoRateToLPCoefficient(float rate) const {
   int32_t i = static_cast<int32_t>(rate * 512.0f);
+  // rate is the segment's shape, 0 to 1: at 1, i would be 512, one past the end
+  // of lut_portamento_coefficient.
+  CONSTRAIN(i, 0, LUT_PORTAMENTO_COEFFICIENT_SIZE - 1);
   return lut_portamento_coefficient[i] * (31250.0f/sample_rate_);
 }
 
